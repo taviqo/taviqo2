@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TAVIQO Digital Profile</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #080808;
+      color: white;
+      font-family: Arial, sans-serif;
+      padding: 20px;
+    }
+    .profile {
+      width: 100%;
+      max-width: 380px;
+      padding: 30px;
+      text-align: center;
+      background: #151515;
+      border: 1px solid #c9a227;
+      border-radius: 18px;
+    }
+    h1 { color: #d4af37; letter-spacing: 3px; }
+    h2 { margin-bottom: 8px; }
+    p { color: #ccc; overflow-wrap: anywhere; }
+    a {
+      display: block;
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 8px;
+      background: #d4af37;
+      color: black;
+      text-decoration: none;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="profile">
+    <h1>TAVIQO</h1>
+    <h2 id="name">Your Name</h2>
+    <p id="role">Your Profession</p>
+    <p id="phone"></p>
+    <a id="instagram" hidden target="_blank">Instagram</a>
+    <a id="linkedin" hidden target="_blank">LinkedIn</a>
+    <p>CONNECT • SHARE • GROW</p>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+
+    document.getElementById("name").textContent =
+      params.get("name") || "TAVIQO User";
+
+    document.getElementById("role").textContent =
+      params.get("role") || "";
+
+    document.getElementById("phone").textContent =
+      params.get("phone") || "";
+
+    const instagram = params.get("instagram");
+    if (instagram) {
+      const link = document.getElementById("instagram");
+      link.href = instagram;
+      link.hidden = false;
+    }
+
+    const linkedin = params.get("linkedin");
+    if (linkedin) {
+      const link = document.getElementById("linkedin");
+      link.href = linkedin;
+      link.hidden = false;
+    }
+  </script>
+</body>
+</html>

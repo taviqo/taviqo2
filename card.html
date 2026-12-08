@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TAVIQO | Digital Business Card</title>
+
+<script src="https://unpkg.com/qrcodejs@1.0.0/qrcode.min.js"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    background: #080808;
+    color: white;
+    font-family: Arial, sans-serif;
+    text-align: center;
+    padding: 25px 15px;
+}
+
+.logo {
+    color: #e5bd55;
+    font-size: 38px;
+    font-weight: bold;
+    letter-spacing: 3px;
+}
+
+.subtitle {
+    color: #ccc;
+    margin: 15px 0 30px;
+}
+
+.container {
+    max-width: 450px;
+    margin: auto;
+    padding: 25px;
+    background: #151515;
+    border: 1px solid #d6ad45;
+    border-radius: 18px;
+}
+
+h2 {
+    color: #e5bd55;
+    margin-bottom: 20px;
+}
+
+input {
+    width: 100%;
+    padding: 14px;
+    margin: 9px 0;
+    border: 1px solid #666;
+    border-radius: 8px;
+    background: #252525;
+    color: white;
+}
+
+button {
+    background: #d6ad45;
+    color: black;
+    border: none;
+    padding: 14px 20px;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    margin: 10px 5px;
+}
+
+button:hover {
+    background: #f2cf70;
+}
+
+.card {
+    display: none;
+    margin: 30px auto;
+    padding: 25px 15px;
+    border: 1px solid #d6ad45;
+    border-radius: 18px;
+    max-width: 400px;
+}
+
+.profile-photo {
+    width: 120px;
+    height: 120px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 3px solid #d6ad45;
+    display: none;
+    margin-bottom: 15px;
+}
+
+.card h2 {
+    font-size: 27px;
+}
+
+.card p {
+    margin: 12px;
+}
+
+.card a {
+    display: block;
+    color: #e5bd55;
+    margin: 12px;
+    text-decoration: none;
+}
+
+.powered {
+    color: #d6ad45;
+    margin-top: 25px;
+}
+
+.qr-section {
+    display: none;
+    margin: 25px auto;
+    padding: 20px;
+    max-width: 400px;
+    background: #151515;
+    border: 1px solid #d6ad45;
+    border-radius: 15px;
+}
+
+#qrcode {
+    display: flex;
+    justify-content: center;
+    background: white;
+    padding: 15px;
+    width: fit-content;
+    margin: 20px auto;
+    border-radius: 8px;
+}
+
+#qrcode img,
+#qrcode canvas {
+    display: block;
+}
+
+.small {
+    color: #aaa;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="logo">TAVIQO.</div>
+<p class="subtitle">YOUR DIGITAL IDENTITY</p>
+
+<div class="container">
+
+<h2>Make Your Visiting Card</h2>
+
+<input type="file" id="photo" accept="image/*">
+<input type="text" id="name" placeholder="Your Name">
+<input type="text" id="role" placeholder="Your Profession">
+<input type="tel" id="phone" placeholder="Phone Number">
+<input type="text" id="instagram" placeholder="Instagram Username">
+<input type="url" id="linkedin" placeholder="LinkedIn Profile URL">
+
+<button onclick="createCard()">CREATE MY CARD</button>
+
+<div class="card" id="card">
+
+<img id="showPhoto" class="profile-photo" alt="Profile">
+
+<h2 id="showName"></h2>
+<p id="showRole"></p>
+<p id="showPhone"></p>
+
+<a id="showInstagram" target="_blank"></a>
+<a id="showLinkedin" target="_blank"></a>
+
+<p class="powered">POWERED BY TAVIQO</p>
+
+</div>
+
+<div class="qr-section" id="qrSection">
+
+<h2>Your TAVIQO QR Code</h2>
+
+<div id="qrcode"></div>
+
+<p class="small">
+Scan this QR code to view and save your contact details.
+</p>
+
+<button onclick="downloadQR()">DOWNLOAD QR</button>
+
+</div>
+
+</div>
+
+<script>
+
+function escapeVCard(value) {
+    return value
+        .replace(/\\/g, "\\\\")
+        .replace(/\n/g, "\\n")
+        .replace(/,/g, "\\,")
+        .replace(/;/g, "\\;");
+}
+
+function createCard() {
+
+    const name = document.getElementById("name").value.trim();
+    const role = document.getElementById("role").value.trim();
+    const phone = document.getElementById("phone").value.trim();
+    const instagram = document.getElementById("instagram").value.trim();
+    const linkedin = document.getElementById("linkedin").value.trim();
+
+    const photoInput = document.getElementById("photo");
+    const photo = document.getElementById("showPhoto");
+
+    if (!name) {
+        alert("Please enter your name!");
+        return;
+    }
+
+    if (photoInput.files.length > 0) {
+        const file = photoInput.files[0];
+
+        if (!file.type.startsWith("image/") ||
+            file.size > 5 * 1024 * 1024) {
+            alert("Choose a valid image smaller than 5 MB.");
+            return;
+        }
+
+        photo.src = URL.createObjectURL(file);
+        photo.style.display = "inline-block";
+
+    } else {
+        photo.removeAttribute("src");
+        photo.style.display = "none";
+    }
+
+    document.getElementById("showName").innerText = name;
+    document.getElementById("showRole").innerText = role;
+    document.getElementById("showPhone").innerText = phone;
+
+    const instaLink = document.getElementById("showInstagram");
+
+    if (instagram) {
+        const username = instagram
+            .replace(/^@/, "")
+            .replace(/^https?:\/\/(www\.)?instagram\.com\//i, "")
+            .replace(/\/$/, "");
+
+        instaLink.href = "https://www.instagram.com/" +
+            encodeURIComponent(username);
+        instaLink.innerText = "Instagram Profile";
+        instaLink.style.display = "block";
+    } else {
+        instaLink.style.display = "none";
+    }
+
+    const linkedLink = document.getElementById("showLinkedin");
+
+    if (linkedin) {
+        try {
+            const url = new URL(linkedin);
+
+            if (url.protocol !== "https:" ||
+                !["linkedin.com", "www.linkedin.com", "in.linkedin.com"]
+                .includes(url.hostname.toLowerCase())) {
+                alert("Enter a valid LinkedIn URL.");
+                return;
+            }
+
+            linkedLink.href = url.href;
+            linkedLink.innerText = "LinkedIn Profile";
+            linkedLink.style.display = "block";
+
+        } catch {
+            alert("Enter a valid LinkedIn URL.");
+            return;
+        }
+    } else {
+        linkedLink.style.display = "none";
+    }
+
+    document.getElementById("card").style.display = "block";
+
+    document.getElementById("qrSection").style.display = "block";
+
+    generateQR(name, role, phone, instagram, linkedin);
+}
+
+function generateQR(name, role, phone, instagram, linkedin) {
+  const qrBox = document.getElementById("qrcode");
+  qrBox.innerHTML = "";
+
+  if (typeof QRCode === "undefined") {
+    alert("QR library load nahi hui. Internet check karo.");
+    return;
+  }
+
+  const profileURL = new URL(
+    "https://taviqo.github.io/profile.html"
+  );
+
+  profileURL.searchParams.set("name", name);
+  profileURL.searchParams.set("role", role);
+
+  if (phone) profileURL.searchParams.set("phone", phone);
+
+  if (instagram) {
+    const insta = instagram.startsWith("http")
+      ? instagram
+      : "https://www.instagram.com/" + instagram.replace(/^@/, "") + "/";
+    profileURL.searchParams.set("instagram", insta);
+  }
+
+  if (linkedin) {
+    profileURL.searchParams.set("linkedin", linkedin);
+  }
+
+  new QRCode(qrBox, {
+    text: profileURL.toString(),
+    width: 200,
+    height: 200,
+    colorDark: "#000000",
+    colorLight: "#ffffff",
+    correctLevel: QRCode.CorrectLevel.M
+  });
+}
+
+function downloadQR() {
+
+    const qrBox = document.getElementById("qrcode");
+
+    const canvas = qrBox.querySelector("canvas");
+    const img = qrBox.querySelector("img");
+
+    let link = document.createElement("a");
+
+    link.download = "TAVIQO-QR.png";
+
+    if (canvas) {
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+    } else if (img) {
+        link.href = img.src;
+        link.click();
+    } else {
+        alert("First create your QR code!");
+    }
+}
+
+</script>
+
+</body>
+</html>
